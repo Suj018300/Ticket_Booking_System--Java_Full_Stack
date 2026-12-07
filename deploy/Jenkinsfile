@@ -1,0 +1,51 @@
+pipeline {
+    agent any
+    tools { maven 'Maven3'; jdk 'JDK21' }
+    options { timeout(time: 20, unit: 'MINUTES') }
+    environment { EC2_HOST = 'ubuntu@13.203.120.27' }
+    stages {
+        stage('Checkout') { steps { checkout scm } }
+        stage('Validate') { steps { dir('backend') { sh 'mvn validate' } } }
+        stage('Compile') { steps { dir('backend') { sh 'mvn compile' } } }
+
+        stage('Unit Test') {
+            steps { dir('backend') { sh 'mvn test' } }
+            post { always { junit 'backend/target/surefire-reports/*.xml' } }
+        }
+        stage('Code Coverage') {
+            steps { dir('backend') { sh 'mvn jacoco:report' } }
+            post { always { recordCoverage tools: [[parser: 'JACOCO']] } }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                dir('backend') {
+                    withSonarQubeEnv('LocalSonar') { sh 'mvn sonar:sonar' }
+                }
+            }
+        }
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') { waitForQualityGate abortPipeline: true }
+            }
+        }
+
+        stage('Package') { steps { dir('backend') { sh 'mvn package -DskipTests' } } }
+
+        stage('Deploy') {
+            steps {
+                withCredentials([file(credentialsId: 'ec2-known-hosts', variable: 'KH')]) {
+                    sshagent(credentials: ['ec2-deploy-key']) {
+                        sh '''
+                            ssh -o UserKnownHostsFile=$KH ${EC2_HOST} \
+                            "cd ~/app && git pull origin main && cd deploy && docker compose up -d --build"
+                        '''
+                    }
+                }
+            }
+        }
+        stage('Smoke Test') {
+            steps { sh 'sleep 5 && curl -sf https://myticketapp.duckdns.org/ || exit 1' }
+        }
+    }
+}

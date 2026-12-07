@@ -31,6 +31,7 @@
     <java.version>21</java.version>
     <org.mapstruct.version>1.6.3</org.mapstruct.version>
     <lombok.version>1.18.36</lombok.version>
+    <sonar.coverage.jacoco.xmlReportPaths>target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
   </properties>
   <dependencies>
     <dependency>
@@ -108,13 +109,9 @@
   <build>
     <plugins>
       <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-checkstyle-plugin</artifactId>
-        <version>3.3.1</version>
-        <configuration>
-          <configLocation>google_checks.xml</configLocation>
-          <failOnViolation>false</failOnViolation>
-        </configuration>
+        <groupId>org.sonarsource.scanner.maven</groupId>
+        <artifactId>sonar-maven-plugin</artifactId>
+        <version>4.0.0.4121</version>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
