@@ -4,7 +4,12 @@ services:
     restart: always
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-    volumes: [pgdata:/var/lib/postgresql/data]
+    volumes: [ pgdata:/var/lib/postgresql/data ]
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.6.3
@@ -17,9 +22,16 @@ services:
       KC_HOSTNAME: https://${DOMAIN}/auth
       KC_HTTP_ENABLED: "true"
       KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
     volumes:
       - kcdata:/opt/keycloak/data
       - ./keycloak-import:/opt/keycloak/data/import
+    healthcheck:
+      test: 'CMD-SHELL exec 3<>/dev/tcp/localhost/9000; printf "GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3; grep -q "200 OK" <&3'
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 15s
 
   backend:
     build: { context: .., dockerfile: deploy/Dockerfile.backend }
