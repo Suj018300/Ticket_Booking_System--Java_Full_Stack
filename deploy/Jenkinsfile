@@ -38,7 +38,7 @@ pipeline {
                     sshagent(credentials: ['ec2-deploy-key']) {
                         sh '''
                             ssh -o UserKnownHostsFile=$KH ${EC2_HOST} \
-                            "cd ~/app && git pull origin main && cd deploy && docker compose up -d --build"
+                            "cd ~/app && git pull origin master && cd deploy && docker compose up -d --build"
                         '''
                     }
                 }
