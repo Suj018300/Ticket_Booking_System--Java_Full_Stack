@@ -22,6 +22,7 @@ public class SecurityConfig {
     http
         .authorizeHttpRequests(authorize ->
             authorize
+                    .requestMatchers("/actuator/prometheus", "/actuator/health").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/published-events/**").permitAll()
                 .requestMatchers("/api/v1/events").hasRole("ORGANIZER")
                 .requestMatchers("/api/v1/ticket-validations").hasRole("STAFF")
@@ -33,7 +34,7 @@ public class SecurityConfig {
             session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .oauth2ResourceServer(oauth2 ->
             oauth2.jwt(jwt ->
-                jwt.jwtAuthenticationConverter(jwtAuthenticationConverter) // <= This here
+                jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)
             ))
         .addFilterAfter(userProvisioningFilter, BearerTokenAuthenticationFilter.class);
 

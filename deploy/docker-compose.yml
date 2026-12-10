@@ -50,7 +50,10 @@ services:
     build: { context: .., dockerfile: deploy/Dockerfile.web }
     restart: always
     depends_on: [backend, keycloak]
-    ports: ["80:80", "443:443"]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "127.0.0.1:2019:2019"
     environment:
       DOMAIN: ${DOMAIN}
     volumes: [caddydata:/data]
