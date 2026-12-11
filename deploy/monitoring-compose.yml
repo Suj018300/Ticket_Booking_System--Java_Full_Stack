@@ -13,3 +13,17 @@ services:
       - /var/run:/var/run:ro
       - /sys:/sys:ro
       - /var/lib/docker:/var/lib/docker:ro
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:latest
+    restart: always
+    environment:
+      DATA_SOURCE_NAME: "postgresql://postgres:${DB_PASSWORD}@db:5432/postgres?sslmode=disable"
+    ports: [ "127.0.0.1:9187:9187" ]
+    networks:
+      - appnet
+
+networks:
+  appnet:
+    name: deploy_default
+    external: true
