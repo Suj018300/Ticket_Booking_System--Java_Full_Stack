@@ -1,5 +1,3 @@
 .github
 .idea
-
-admin-admin
-staff-staff
+./deploy/keycloak-import
