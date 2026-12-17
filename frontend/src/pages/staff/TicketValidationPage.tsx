@@ -30,21 +30,21 @@ function ValidationResult({
       label: 'Entry Granted',
       sub: 'Ticket is valid — welcome!',
       colorClass: 'text-[var(--success)]',
-      bgClass: 'bg-[rgba(16,185,129,0.08)] border-[rgba(16,185,129,0.3)]',
+      bgClass: 'bg-[var(--success-bg)] border-[var(--success-border)]',
     },
     INVALID: {
       icon: XCircle,
       label: 'Entry Denied',
       sub: 'This ticket has already been used.',
       colorClass: 'text-[var(--danger)]',
-      bgClass: 'bg-[rgba(239,68,68,0.08)] border-[rgba(239,68,68,0.3)]',
+      bgClass: 'bg-[var(--danger-bg)] border-[var(--danger-border)]',
     },
     EXPIRED: {
       icon: AlertTriangle,
       label: 'Ticket Expired',
       sub: 'This ticket is no longer valid.',
       colorClass: 'text-[var(--warning)]',
-      bgClass: 'bg-[rgba(245,158,11,0.08)] border-[rgba(245,158,11,0.3)]',
+      bgClass: 'bg-[var(--warning-bg)] border-[var(--warning-border)]',
     },
   }
 
@@ -180,7 +180,7 @@ export default function TicketValidationPage() {
               className={cn(
                 'flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all',
                 method === 'MANUAL'
-                  ? 'bg-[var(--accent)] text-white shadow-sm'
+                  ? 'bg-[var(--accent)] text-[var(--text-on-accent)] shadow-sm'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]'
               )}
             >
@@ -193,7 +193,7 @@ export default function TicketValidationPage() {
               className={cn(
                 'flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all',
                 method === 'QR_SCAN'
-                  ? 'bg-[var(--accent)] text-white shadow-sm'
+                  ? 'bg-[var(--accent)] text-[var(--text-on-accent)] shadow-sm'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]'
               )}
             >
@@ -260,8 +260,8 @@ export default function TicketValidationPage() {
                 <div
                   className="h-16 w-16 rounded-2xl flex items-center justify-center mb-1"
                   style={{
-                    background: 'rgba(124,58,237,0.12)',
-                    border: '1px solid rgba(124,58,237,0.3)',
+                    background: 'var(--accent-bg)',
+                    border: '1px solid var(--accent-border)',
                   }}
                 >
                   <Keyboard className="h-7 w-7 text-[var(--accent)]" />

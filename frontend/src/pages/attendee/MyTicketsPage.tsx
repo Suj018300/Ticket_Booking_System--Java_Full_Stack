@@ -55,11 +55,11 @@ export default function MyTicketsPage() {
             {data.content.map((ticket) => (
               <article
                 key={ticket.id}
-                className="card p-5 flex items-center gap-4 hover:border-[rgba(124,58,237,0.3)] transition-all duration-200 cursor-pointer group"
+                className="card p-5 flex items-center gap-4 hover:border-[var(--accent-border)] transition-all duration-200 cursor-pointer group"
                 onClick={() => navigate(ROUTES.TICKET_DETAIL(ticket.id))}
               >
                 {/* Icon */}
-                <div className="h-12 w-12 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-center shrink-0 group-hover:border-[rgba(124,58,237,0.4)] transition-colors">
+                <div className="h-12 w-12 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-center shrink-0 group-hover:border-[var(--accent-border)] transition-colors">
                   <Ticket className="h-5 w-5 text-[var(--accent)]" />
                 </div>
 

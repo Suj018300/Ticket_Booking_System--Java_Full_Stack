@@ -39,16 +39,16 @@ export default function HomePage() {
     <div>
       {/* Hero */}
       <section className="relative py-16 mb-10 text-center overflow-hidden rounded-2xl" style={{
-        background: 'linear-gradient(135deg, rgba(124,58,237,0.15) 0%, rgba(10,10,15,0) 60%)',
+        background: 'linear-gradient(135deg, var(--accent-glow) 0%, transparent 60%)',
         border: '1px solid var(--border)',
       }}>
         {/* Ambient glow */}
         <div className="absolute inset-0 pointer-events-none" style={{
-          background: 'radial-gradient(ellipse 60% 50% at 50% 0%, rgba(124,58,237,0.12) 0%, transparent 70%)',
+          background: 'radial-gradient(ellipse 60% 50% at 50% 0%, var(--accent-bg) 0%, transparent 70%)',
         }} />
 
         <div className="relative z-10 max-w-2xl mx-auto px-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[rgba(124,58,237,0.35)] bg-[rgba(124,58,237,0.1)] mb-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] mb-5">
             <Ticket className="h-3.5 w-3.5 text-[var(--accent)]" />
             <span className="text-xs font-medium text-[var(--accent)]">Live events near you</span>
           </div>
@@ -133,7 +133,7 @@ export default function HomePage() {
             {data.content.map((event) => (
               <article
                 key={event.id}
-                className="card p-5 flex flex-col gap-4 group hover:border-[rgba(124,58,237,0.35)] transition-all duration-200 cursor-pointer"
+                className="card p-5 flex flex-col gap-4 group hover:border-[var(--accent-border)] transition-all duration-200 cursor-pointer"
                 onClick={() => navigate(ROUTES.EVENT_DETAIL(event.id))}
               >
                 {/* Event color band */}

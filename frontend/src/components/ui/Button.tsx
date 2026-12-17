@@ -14,7 +14,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: [
-          'bg-[var(--accent)] text-white',
+          'bg-[var(--accent)] text-[var(--text-on-accent)]',
           'hover:bg-[var(--accent-hover)]',
           'active:scale-[0.98]',
         ].join(' '),
@@ -29,7 +29,7 @@ const buttonVariants = cva(
           'hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]',
         ].join(' '),
         danger: [
-          'bg-[var(--danger)] text-white',
+          'bg-[var(--danger-action)] text-[var(--text-on-accent)]',
           'hover:opacity-90 active:scale-[0.98]',
         ].join(' '),
         outline: [

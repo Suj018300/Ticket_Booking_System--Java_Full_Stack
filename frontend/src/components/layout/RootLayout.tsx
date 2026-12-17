@@ -23,7 +23,7 @@ export default function RootLayout() {
       {/* Navbar */}
       <header
         className="sticky top-0 z-40 border-b border-[var(--border)]"
-        style={{ background: 'rgba(10,10,15,0.85)', backdropFilter: 'blur(12px)' }}
+        style={{ background: 'var(--bg-nav)', backdropFilter: 'blur(12px)' }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-6">
           {/* Logo */}
@@ -49,7 +49,7 @@ export default function RootLayout() {
                   cn(
                     'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
                     isActive
-                      ? 'bg-[var(--accent-glow)] text-[var(--accent)] border border-[rgba(124,58,237,0.3)]'
+                      ? 'bg-[var(--accent-glow)] text-[var(--accent)] border border-[var(--accent-border)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
                   )
                 }

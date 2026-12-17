@@ -61,7 +61,7 @@ export default function EventDetailPage() {
           {/* Visual accent */}
           <div
             className="hidden sm:flex flex-col items-center justify-center w-24 h-24 rounded-xl shrink-0"
-            style={{ background: 'var(--accent-glow)', border: '1px solid rgba(124,58,237,0.3)' }}
+            style={{ background: 'var(--accent-glow)', border: '1px solid var(--accent-border)' }}
           >
             <Ticket className="h-8 w-8 text-[var(--accent)]" />
           </div>
@@ -113,7 +113,7 @@ export default function EventDetailPage() {
             {event.ticketTypes.map((tt) => (
               <div
                 key={tt.id}
-                className="card p-5 flex flex-col sm:flex-row sm:items-center gap-4 hover:border-[rgba(124,58,237,0.3)] transition-all duration-200"
+                className="card p-5 flex flex-col sm:flex-row sm:items-center gap-4 hover:border-[var(--accent-border)] transition-all duration-200"
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">

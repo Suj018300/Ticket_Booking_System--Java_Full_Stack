@@ -26,7 +26,7 @@ export default function OrganizerLayout() {
               cn(
                 'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors',
                 isActive
-                  ? 'bg-[var(--accent-glow)] text-[var(--accent)] border border-[rgba(124,58,237,0.25)]'
+                  ? 'bg-[var(--accent-glow)] text-[var(--accent)] border border-[var(--accent-border)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
               )
             }

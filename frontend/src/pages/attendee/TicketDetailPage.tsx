@@ -59,8 +59,8 @@ export default function TicketDetailPage() {
       <div
         className="rounded-2xl overflow-hidden border"
         style={{
-          borderColor: isActive ? 'rgba(124,58,237,0.4)' : 'var(--border)',
-          boxShadow: isActive ? '0 0 40px rgba(124,58,237,0.1)' : 'none',
+          borderColor: isActive ? 'var(--accent-shadow)' : 'var(--border)',
+          boxShadow: isActive ? '0 0 40px var(--accent-halo)' : 'none',
         }}
       >
         {/* Top strip */}
@@ -68,7 +68,7 @@ export default function TicketDetailPage() {
           className="px-6 py-5"
           style={{
             background: isActive
-              ? 'linear-gradient(135deg, rgba(124,58,237,0.25) 0%, rgba(124,58,237,0.05) 100%)'
+              ? 'linear-gradient(135deg, var(--accent-tint-strong) 0%, var(--accent-tint-faint) 100%)'
               : 'var(--bg-surface)',
           }}
         >
@@ -160,8 +160,8 @@ export default function TicketDetailPage() {
                 </div>
               ) : (
                 <div
-                  className="p-3 rounded-xl bg-white"
-                  style={{ boxShadow: '0 0 0 1px rgba(0,0,0,0.1)' }}
+                  className="p-3 rounded-xl bg-[var(--qr-background)]"
+                  style={{ boxShadow: '0 0 0 1px var(--qr-shadow)' }}
                 >
                   <img
                     src={qrObjectUrl}

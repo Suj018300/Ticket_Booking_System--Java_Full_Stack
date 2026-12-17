@@ -23,7 +23,7 @@ export default function QrCameraScanner({ enabled, onScan }: QrCameraScannerProp
     <div className="flex flex-col gap-4">
       {/* ── Video viewport ── */}
       <div
-        className="relative w-full rounded-2xl overflow-hidden bg-black"
+        className="relative w-full rounded-2xl overflow-hidden bg-[var(--camera-background)]"
         style={{ aspectRatio: '4/3' }}
       >
         {/* Video element — always in DOM so videoRef stays attached */}
@@ -44,8 +44,8 @@ export default function QrCameraScanner({ enabled, onScan }: QrCameraScannerProp
             <div
               className="h-16 w-16 rounded-2xl flex items-center justify-center"
               style={{
-                background: 'rgba(124,58,237,0.12)',
-                border: '1px solid rgba(124,58,237,0.3)',
+                background: 'var(--accent-bg)',
+                border: '1px solid var(--accent-border)',
               }}
             >
               <Camera className="h-7 w-7 text-[var(--accent)]" />
@@ -75,8 +75,8 @@ export default function QrCameraScanner({ enabled, onScan }: QrCameraScannerProp
             <div
               className="h-14 w-14 rounded-2xl flex items-center justify-center"
               style={{
-                background: 'rgba(239,68,68,0.1)',
-                border: '1px solid rgba(239,68,68,0.25)',
+                background: 'var(--danger-bg)',
+                border: '1px solid var(--danger-border)',
               }}
             >
               <CameraOff className="h-6 w-6 text-[var(--danger)]" />
@@ -118,8 +118,8 @@ export default function QrCameraScanner({ enabled, onScan }: QrCameraScannerProp
               className="absolute left-[21%] right-[21%] h-[2px] rounded-full"
               style={{
                 background:
-                  'linear-gradient(90deg, transparent 0%, var(--accent) 40%, #a78bfa 60%, transparent 100%)',
-                boxShadow: '0 0 8px rgba(124,58,237,0.8)',
+                  'linear-gradient(90deg, transparent 0%, var(--accent) 40%, var(--accent) 60%, transparent 100%)',
+                boxShadow: '0 0 8px var(--accent-beam-glow)',
                 animation: 'scanBeam 2.2s ease-in-out infinite',
               }}
             />
@@ -127,11 +127,11 @@ export default function QrCameraScanner({ enabled, onScan }: QrCameraScannerProp
             {/* Instruction badge */}
             <div className="absolute bottom-5 left-0 right-0 flex justify-center">
               <span
-                className="px-4 py-2 rounded-full text-xs font-medium text-white"
+                className="px-4 py-2 rounded-full text-xs font-medium text-[var(--text-on-accent)]"
                 style={{
-                  background: 'rgba(0,0,0,0.65)',
+                  background: 'var(--overlay-strong)',
                   backdropFilter: 'blur(6px)',
-                  border: '1px solid rgba(255,255,255,0.1)',
+                  border: '1px solid var(--overlay-border)',
                 }}
               >
                 Point at attendee's QR code to scan

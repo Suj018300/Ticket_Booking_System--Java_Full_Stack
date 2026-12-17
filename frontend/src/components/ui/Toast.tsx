@@ -69,10 +69,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 // ─── Toast Item ───────────────────────────────────────────────────────────────
 
 const toastConfig: Record<ToastType, { icon: typeof CheckCircle; colorClass: string }> = {
-  success: { icon: CheckCircle, colorClass: 'text-[var(--success)] border-[rgba(16,185,129,0.25)] bg-[rgba(16,185,129,0.08)]' },
-  error: { icon: AlertCircle, colorClass: 'text-[var(--danger)] border-[rgba(239,68,68,0.25)] bg-[rgba(239,68,68,0.08)]' },
-  warning: { icon: AlertTriangle, colorClass: 'text-[var(--warning)] border-[rgba(245,158,11,0.25)] bg-[rgba(245,158,11,0.08)]' },
-  info: { icon: Info, colorClass: 'text-[var(--accent)] border-[rgba(124,58,237,0.25)] bg-[rgba(124,58,237,0.08)]' },
+  success: { icon: CheckCircle, colorClass: 'text-[var(--success)] border-[var(--success-border)] bg-[var(--success-bg)]' },
+  error: { icon: AlertCircle, colorClass: 'text-[var(--danger)] border-[var(--danger-border)] bg-[var(--danger-bg)]' },
+  warning: { icon: AlertTriangle, colorClass: 'text-[var(--warning)] border-[var(--warning-border)] bg-[var(--warning-bg)]' },
+  info: { icon: Info, colorClass: 'text-[var(--accent)] border-[var(--accent-border)] bg-[var(--accent-bg)]' },
 }
 
 function ToastItem({ toast: t, onClose }: { toast: Toast; onClose: () => void }) {
