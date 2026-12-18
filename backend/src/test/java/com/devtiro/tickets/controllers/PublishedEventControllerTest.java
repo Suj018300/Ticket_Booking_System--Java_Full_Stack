@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.devtiro.tickets.exceptions.EventFilterException;
 import com.devtiro.tickets.mappers.EventMapper;
+import com.devtiro.tickets.repositories.UserRepository;
 import com.devtiro.tickets.services.EventService;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,9 @@ class PublishedEventControllerTest {
 
   @MockBean
   private EventMapper eventMapper;
+
+  @MockBean
+  private UserRepository userRepository;
 
   @Test
   void listPublishedEventsParsesAndPassesFiltersAndPageable() throws Exception {
