@@ -21,11 +21,12 @@ import type {
   ListTicketResponse,
   GetTicketResponse,
   TicketValidationRequest,
+  PublishedEventFilters,
 } from '@/types'
 
 // ─── Published Events ─────────────────────────────────────────────────────────
 
-export function usePublishedEvents(params: PageParams & { q?: string }) {
+export function usePublishedEvents(params: PageParams & PublishedEventFilters) {
   return useQuery({
     queryKey: [QUERY_KEYS.PUBLISHED_EVENTS, params],
     queryFn: () => publishedEventsApi.list(params),

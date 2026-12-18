@@ -15,6 +15,9 @@ import { formatDateRange } from '@/utils'
 export default function HomePage() {
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [venue, setVenue] = useState('')
   const { page, size, goToPage } = usePagination(0, DEFAULT_PAGE_SIZE)
   const navigate = useNavigate()
 
@@ -31,9 +34,27 @@ export default function HomePage() {
 
   const { data, isLoading, isError, refetch } = usePublishedEvents({
     q: debouncedSearch || undefined,
+    from: from || undefined,
+    to: to || undefined,
+    venue: venue.trim() || undefined,
     page,
     size,
   })
+  const hasFilters = Boolean(debouncedSearch || from || to || venue.trim())
+
+  function handleFilterChange(setFilter: (value: string) => void, value: string) {
+    setFilter(value)
+    goToPage(0)
+  }
+
+  function clearFilters() {
+    setSearch('')
+    setDebouncedSearch('')
+    setFrom('')
+    setTo('')
+    setVenue('')
+    goToPage(0)
+  }
 
   return (
     <div>
@@ -76,6 +97,49 @@ export default function HomePage() {
                 transition-colors duration-150 shadow-lg"
             />
           </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-lg mx-auto mt-3">
+            <label className="flex flex-col gap-1 text-left text-xs text-[var(--text-secondary)]">
+              From
+              <input
+                type="date"
+                value={from}
+                onChange={(e) => handleFilterChange(setFrom, e.target.value)}
+                className="h-10 rounded-lg px-3 text-sm
+                  bg-[var(--bg-elevated)] text-[var(--text-primary)]
+                  border border-[var(--border)]
+                  focus:outline-none focus:border-[var(--accent)]
+                  [color-scheme:dark]"
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-left text-xs text-[var(--text-secondary)]">
+              To
+              <input
+                type="date"
+                value={to}
+                min={from || undefined}
+                onChange={(e) => handleFilterChange(setTo, e.target.value)}
+                className="h-10 rounded-lg px-3 text-sm
+                  bg-[var(--bg-elevated)] text-[var(--text-primary)]
+                  border border-[var(--border)]
+                  focus:outline-none focus:border-[var(--accent)]
+                  [color-scheme:dark]"
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-left text-xs text-[var(--text-secondary)]">
+              Venue
+              <input
+                type="search"
+                value={venue}
+                onChange={(e) => handleFilterChange(setVenue, e.target.value)}
+                placeholder="Any venue"
+                className="h-10 rounded-lg px-3 text-sm
+                  bg-[var(--bg-elevated)] text-[var(--text-primary)]
+                  border border-[var(--border)]
+                  placeholder:text-[var(--text-muted)]
+                  focus:outline-none focus:border-[var(--accent)]"
+              />
+            </label>
+          </div>
         </div>
       </section>
 
@@ -83,7 +147,11 @@ export default function HomePage() {
       <div className="flex items-center justify-between mb-5">
         <div>
           <h2 className="text-xl font-semibold text-[var(--text-primary)]">
-            {debouncedSearch ? `Results for "${debouncedSearch}"` : 'Upcoming Events'}
+            {debouncedSearch
+              ? `Results for "${debouncedSearch}"`
+              : hasFilters
+                ? 'Filtered Events'
+                : 'Upcoming Events'}
           </h2>
           {data && (
             <p className="text-sm text-[var(--text-muted)] mt-0.5">
@@ -91,9 +159,9 @@ export default function HomePage() {
             </p>
           )}
         </div>
-        {debouncedSearch && (
-          <Button variant="ghost" size="sm" onClick={() => handleSearchChange('')}>
-            Clear search
+        {hasFilters && (
+          <Button variant="ghost" size="sm" onClick={clearFilters}>
+            Clear filters
           </Button>
         )}
       </div>
@@ -113,16 +181,16 @@ export default function HomePage() {
       ) : !data || data.content.length === 0 ? (
         <EmptyState
           icon={<Ticket className="h-12 w-12" />}
-          title={debouncedSearch ? 'No events match your search' : 'No events yet'}
+          title={hasFilters ? 'No events match your filters' : 'No events yet'}
           description={
-            debouncedSearch
-              ? 'Try a different name or venue.'
+            hasFilters
+              ? 'Try changing or clearing your filters.'
               : 'Check back soon for upcoming events.'
           }
           action={
-            debouncedSearch ? (
-              <Button variant="secondary" onClick={() => handleSearchChange('')}>
-                Clear search
+            hasFilters ? (
+              <Button variant="secondary" onClick={clearFilters}>
+                Clear filters
               </Button>
             ) : undefined
           }

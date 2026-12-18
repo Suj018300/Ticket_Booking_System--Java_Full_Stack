@@ -2,6 +2,7 @@ import apiClient from './client'
 import type {
   Page,
   PageParams,
+  PublishedEventFilters,
   ListPublishedEventResponse,
   GetPublishedEventDetailsResponse,
 } from '@/types'
@@ -9,10 +10,10 @@ import type {
 export const publishedEventsApi = {
   /**
    * GET /api/v1/published-events
-   * List all published events, optionally with full-text search
+   * List published events, optionally filtered by search, date range, and venue
    */
   list: async (
-    params: PageParams & { q?: string }
+    params: PageParams & PublishedEventFilters
   ): Promise<Page<ListPublishedEventResponse>> => {
     const { data } = await apiClient.get<Page<ListPublishedEventResponse>>(
       '/published-events',

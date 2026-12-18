@@ -5,6 +5,7 @@ import com.devtiro.tickets.domain.dtos.ListPublishedEventResponseDto;
 import com.devtiro.tickets.domain.entities.Event;
 import com.devtiro.tickets.mappers.EventMapper;
 import com.devtiro.tickets.services.EventService;
+import java.time.LocalDate;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -27,14 +28,12 @@ public class PublishedEventController {
   @GetMapping
   public ResponseEntity<Page<ListPublishedEventResponseDto>> listPublishedEvents(
       @RequestParam(required = false) String q,
+      @RequestParam(required = false) LocalDate from,
+      @RequestParam(required = false) LocalDate to,
+      @RequestParam(required = false) String venue,
       Pageable pageable) {
 
-    Page<Event> events;
-    if (null != q && !q.trim().isEmpty()) {
-      events = eventService.searchPublishedEvents(q, pageable);
-    } else {
-      events = eventService.listPublishedEvents(pageable);
-    }
+    Page<Event> events = eventService.filterPublishedEvents(q, from, to, venue, pageable);
 
     return ResponseEntity.ok(
         events.map(eventMapper::toListPublishedEventResponseDto)

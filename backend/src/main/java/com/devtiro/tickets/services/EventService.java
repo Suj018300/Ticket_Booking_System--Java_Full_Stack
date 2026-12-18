@@ -3,6 +3,7 @@ package com.devtiro.tickets.services;
 import com.devtiro.tickets.domain.CreateEventRequest;
 import com.devtiro.tickets.domain.UpdateEventRequest;
 import com.devtiro.tickets.domain.entities.Event;
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -23,6 +24,14 @@ public interface EventService {
   Page<Event> listPublishedEvents(Pageable pageable);
 
   Page<Event> searchPublishedEvents(String query, Pageable pageable);
+
+  Page<Event> filterPublishedEvents(
+      String query,
+      LocalDate from,
+      LocalDate to,
+      String venue,
+      Pageable pageable
+  );
 
   Optional<Event> getPublishedEvent(UUID id);
 }

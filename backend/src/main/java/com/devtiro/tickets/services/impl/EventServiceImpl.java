@@ -7,14 +7,17 @@ import com.devtiro.tickets.domain.entities.Event;
 import com.devtiro.tickets.domain.entities.EventStatusEnum;
 import com.devtiro.tickets.domain.entities.TicketType;
 import com.devtiro.tickets.domain.entities.User;
+import com.devtiro.tickets.exceptions.EventFilterException;
 import com.devtiro.tickets.exceptions.EventNotFoundException;
 import com.devtiro.tickets.exceptions.EventUpdateException;
 import com.devtiro.tickets.exceptions.TicketTypeNotFoundException;
 import com.devtiro.tickets.exceptions.UserNotFoundException;
 import com.devtiro.tickets.repositories.EventRepository;
+import com.devtiro.tickets.repositories.EventSpecifications;
 import com.devtiro.tickets.repositories.UserRepository;
 import com.devtiro.tickets.services.EventService;
 import jakarta.transaction.Transactional;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -159,6 +162,34 @@ public class EventServiceImpl implements EventService {
   @Override
   public Page<Event> searchPublishedEvents(String query, Pageable pageable) {
     return eventRepository.searchEvents(query, pageable);
+  }
+
+  @Override
+  public Page<Event> filterPublishedEvents(
+      String query,
+      LocalDate from,
+      LocalDate to,
+      String venue,
+      Pageable pageable
+  ) {
+    if (from != null && to != null && from.isAfter(to)) {
+      throw new EventFilterException("'from' date must be on or before 'to' date");
+    }
+
+    boolean hasQuery = query != null && !query.trim().isEmpty();
+    boolean hasDateFilter = from != null || to != null;
+    boolean hasVenue = venue != null && !venue.trim().isEmpty();
+
+    if (!hasDateFilter && !hasVenue) {
+      return hasQuery
+          ? searchPublishedEvents(query, pageable)
+          : listPublishedEvents(pageable);
+    }
+
+    return eventRepository.findAll(
+        EventSpecifications.publishedEvents(query, from, to, venue),
+        pageable
+    );
   }
 
   @Override

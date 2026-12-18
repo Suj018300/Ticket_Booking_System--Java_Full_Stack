@@ -31,6 +31,13 @@ export interface PageParams {
   sort?: string
 }
 
+export interface PublishedEventFilters {
+  q?: string
+  from?: string
+  to?: string
+  venue?: string
+}
+
 // ─── Error ────────────────────────────────────────────────────────────────────
 
 export interface ApiError {

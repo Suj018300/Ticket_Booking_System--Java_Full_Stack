@@ -1,6 +1,7 @@
 package com.devtiro.tickets.controllers;
 
 import com.devtiro.tickets.domain.dtos.ErrorDto;
+import com.devtiro.tickets.exceptions.EventFilterException;
 import com.devtiro.tickets.exceptions.EventNotFoundException;
 import com.devtiro.tickets.exceptions.EventUpdateException;
 import com.devtiro.tickets.exceptions.QrCodeGenerationException;
@@ -17,12 +18,31 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
+
+  @ExceptionHandler(EventFilterException.class)
+  public ResponseEntity<ErrorDto> handleEventFilterException(EventFilterException ex) {
+    log.warn("Caught EventFilterException: {}", ex.getMessage());
+    ErrorDto errorDto = new ErrorDto();
+    errorDto.setError(ex.getMessage());
+    return new ResponseEntity<>(errorDto, HttpStatus.BAD_REQUEST);
+  }
+
+  @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+  public ResponseEntity<ErrorDto> handleMethodArgumentTypeMismatch(
+      MethodArgumentTypeMismatchException ex
+  ) {
+    log.warn("Invalid request parameter '{}': {}", ex.getName(), ex.getValue());
+    ErrorDto errorDto = new ErrorDto();
+    errorDto.setError("Invalid value for parameter '" + ex.getName() + "'");
+    return new ResponseEntity<>(errorDto, HttpStatus.BAD_REQUEST);
+  }
 
 
   @ExceptionHandler(TicketNotFoundException.class)
