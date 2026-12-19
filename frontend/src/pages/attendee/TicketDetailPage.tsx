@@ -118,10 +118,20 @@ export default function TicketDetailPage() {
             <div>
               <p className="text-xs text-[var(--text-muted)]">Ticket Type</p>
               <p className="text-sm text-[var(--text-primary)]">
-                {ticket.description ?? 'Standard admission'}
+                {ticket.ticketTypeName}
               </p>
             </div>
           </div>
+
+          {ticket.description && (
+            <div className="flex items-start gap-3">
+              <Tag className="h-4 w-4 text-[var(--accent)] mt-0.5 shrink-0" />
+              <div>
+                <p className="text-xs text-[var(--text-muted)]">Description</p>
+                <p className="text-sm text-[var(--text-primary)]">{ticket.description}</p>
+              </div>
+            </div>
+          )}
 
           <div className="flex items-start gap-3">
             <DollarSign className="h-4 w-4 text-[var(--accent)] mt-0.5 shrink-0" />

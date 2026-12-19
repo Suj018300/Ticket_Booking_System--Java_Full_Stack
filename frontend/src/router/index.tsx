@@ -100,9 +100,9 @@ export const router = createBrowserRouter([
       {
         path: 'staff/validate',
         element: (
-          <ProtectedRoute>
+          <RoleRoute role={ROLES.STAFF}>
             <S><TicketValidationPage /></S>
-          </ProtectedRoute>
+          </RoleRoute>
         ),
       },
 

@@ -4,6 +4,7 @@ import {
   useQueryClient,
   type UseQueryOptions,
 } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
 import { publishedEventsApi } from '@/api/publishedEvents.api'
 import { eventsApi } from '@/api/events.api'
 import { ticketsApi } from '@/api/tickets.api'
@@ -26,12 +27,16 @@ import type {
 
 // ─── Published Events ─────────────────────────────────────────────────────────
 
-export function usePublishedEvents(params: PageParams & PublishedEventFilters) {
+export function usePublishedEvents(
+  params: PageParams & PublishedEventFilters,
+  options?: Partial<UseQueryOptions<Page<ListPublishedEventResponse>>>
+) {
   return useQuery({
     queryKey: [QUERY_KEYS.PUBLISHED_EVENTS, params],
     queryFn: () => publishedEventsApi.list(params),
     placeholderData: (prev) => prev,
     staleTime: 30_000,
+    ...options,
   })
 }
 
@@ -55,6 +60,24 @@ export function useMyEvents(params?: PageParams) {
     queryKey: [QUERY_KEYS.MY_EVENTS, params],
     queryFn: () => eventsApi.list(params),
     placeholderData: (prev) => prev,
+    staleTime: 30_000,
+  })
+}
+
+export function useAllMyEvents(pageSize = 100) {
+  return useQuery({
+    queryKey: [QUERY_KEYS.MY_EVENTS, 'all', pageSize],
+    queryFn: async () => {
+      const firstPage = await eventsApi.list({ page: 0, size: pageSize })
+      const events = [...firstPage.content]
+
+      for (let page = 1; page < firstPage.totalPages; page += 1) {
+        const nextPage = await eventsApi.list({ page, size: pageSize })
+        events.push(...nextPage.content)
+      }
+
+      return events
+    },
     staleTime: 30_000,
   })
 }
@@ -171,23 +194,26 @@ export function usePagination(initialPage = 0, initialSize = 12) {
   return { page, size, goToPage }
 }
 
-// useState must be imported — add it here
-import { useState } from 'react'
-
 // ─── Search with debounce ─────────────────────────────────────────────────────
 
 export function useSearch(initialValue = '', delay = 350) {
   const [inputValue, setInputValue] = useState(initialValue)
   const [debouncedValue, setDebouncedValue] = useState(initialValue)
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const timeoutRef = { current: 0 as ReturnType<typeof setTimeout> }
+  useEffect(() => () => {
+    if (timeoutRef.current !== null) clearTimeout(timeoutRef.current)
+  }, [])
 
   function handleChange(value: string) {
     setInputValue(value)
-    clearTimeout(timeoutRef.current)
-    timeoutRef.current = setTimeout(() => {
+    if (timeoutRef.current !== null) clearTimeout(timeoutRef.current)
+    const timer = setTimeout(() => {
+      if (timeoutRef.current !== timer) return
+      timeoutRef.current = null
       setDebouncedValue(value)
     }, delay)
+    timeoutRef.current = timer
   }
 
   return { inputValue, debouncedValue, handleChange }

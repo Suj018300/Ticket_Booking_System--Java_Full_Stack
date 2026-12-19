@@ -103,6 +103,53 @@ class EventRepositoryTest {
     assertEquals("North Hall Concert", results.getContent().get(0).getName());
   }
 
+  @Test
+  void publishedSpecificationTreatsMissingEndAsTheStartForDateOverlap() {
+    eventRepository.saveAll(List.of(
+        eventWithoutEnd(
+            "Undated End In Range", "No End Hall", EventStatusEnum.PUBLISHED,
+            "2026-06-15T12:00:00"
+        ),
+        eventWithoutEnd(
+            "Undated End Before Range", "No End Hall", EventStatusEnum.PUBLISHED,
+            "2026-06-14T12:00:00"
+        )
+    ));
+
+    Page<Event> results = eventRepository.findAll(
+        EventSpecifications.publishedEvents(
+            null, LocalDate.parse("2026-06-15"), LocalDate.parse("2026-06-15"), "No End Hall"
+        ),
+        PageRequest.of(0, 10)
+    );
+
+    assertEquals(1, results.getTotalElements());
+    assertEquals("Undated End In Range", results.getContent().get(0).getName());
+  }
+
+  @Test
+  void publishedSpecificationIncludesEventsTouchingBothDateBoundaries() {
+    eventRepository.saveAll(List.of(
+        event(
+            "Ends At Start Boundary", "Boundary Hall", EventStatusEnum.PUBLISHED,
+            "2026-06-10T23:00:00", "2026-06-11T00:00:00"
+        ),
+        event(
+            "Starts At End Boundary", "Boundary Hall", EventStatusEnum.PUBLISHED,
+            "2026-06-11T23:59:59", "2026-06-12T00:00:00"
+        )
+    ));
+
+    Page<Event> results = eventRepository.findAll(
+        EventSpecifications.publishedEvents(
+            null, LocalDate.parse("2026-06-11"), LocalDate.parse("2026-06-11"), "Boundary Hall"
+        ),
+        PageRequest.of(0, 10)
+    );
+
+    assertEquals(2, results.getTotalElements());
+  }
+
   private Event event(
       String name,
       String venue,
@@ -117,6 +164,23 @@ class EventRepositoryTest {
     event.setStatus(status);
     event.setStart(LocalDateTime.parse(start));
     event.setEnd(LocalDateTime.parse(end));
+    event.setCreatedAt(now);
+    event.setUpdatedAt(now);
+    return event;
+  }
+
+  private Event eventWithoutEnd(
+      String name,
+      String venue,
+      EventStatusEnum status,
+      String start
+  ) {
+    LocalDateTime now = LocalDateTime.parse("2026-01-01T00:00:00");
+    Event event = new Event();
+    event.setName(name);
+    event.setVenue(venue);
+    event.setStatus(status);
+    event.setStart(LocalDateTime.parse(start));
     event.setCreatedAt(now);
     event.setUpdatedAt(now);
     return event;

@@ -48,8 +48,15 @@ public final class EventSpecifications {
       if (from != null) {
         LocalDateTime fromStart = from.atStartOfDay();
         predicates.add(criteriaBuilder.or(
-            criteriaBuilder.isNull(root.<LocalDateTime>get("end")),
-            criteriaBuilder.greaterThanOrEqualTo(root.<LocalDateTime>get("end"), fromStart)
+            criteriaBuilder.greaterThanOrEqualTo(
+                root.<LocalDateTime>get("end"), fromStart
+            ),
+            criteriaBuilder.and(
+                criteriaBuilder.isNull(root.<LocalDateTime>get("end")),
+                criteriaBuilder.greaterThanOrEqualTo(
+                    root.<LocalDateTime>get("start"), fromStart
+                )
+            )
         ));
       }
 

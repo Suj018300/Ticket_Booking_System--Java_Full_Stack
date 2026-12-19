@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import {
   CalendarDays, CheckCircle2, Clock, XCircle, PlusCircle, ArrowRight, BarChart3,
 } from 'lucide-react'
-import { useMyEvents } from '@/hooks'
+import { useAllMyEvents } from '@/hooks'
 import { useAuth } from '@/auth/AuthProvider'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/index'
@@ -22,14 +22,12 @@ export default function OrganizerDashboard() {
   const { user } = useAuth()
   const navigate = useNavigate()
 
-  // Load first page — enough for stats
-  const { data, isLoading, isError, refetch } = useMyEvents({ page: 0, size: 100 })
+  const { data: events = [], isLoading, isError, refetch } = useAllMyEvents()
 
   if (isLoading) return <PageLoadingState />
   if (isError) return <ErrorMessage message="Failed to load your events." onRetry={() => refetch()} />
 
-  const events = data?.content ?? []
-  const totalEvents = data?.totalElements ?? 0
+  const totalEvents = events.length
   const published = events.filter((e) => e.status === 'PUBLISHED').length
   const drafts = events.filter((e) => e.status === 'DRAFT').length
   const cancelled = events.filter((e) => e.status === 'CANCELLED').length

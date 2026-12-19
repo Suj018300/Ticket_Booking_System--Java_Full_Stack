@@ -14,6 +14,7 @@ public class GetTicketResponseDto {
   private UUID id;
   private TicketStatusEnum status;
   private Double price;
+  private String ticketTypeName;
   private String description;
   private String eventName;
   private String eventVenue;

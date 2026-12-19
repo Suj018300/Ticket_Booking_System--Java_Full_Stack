@@ -212,6 +212,7 @@ export interface GetTicketResponse {
   id: string
   status: TicketStatus
   price: number
+  ticketTypeName: string
   description?: string
   eventName: string
   eventVenue: string

@@ -79,7 +79,7 @@ export default function EventDetailPage() {
                     </p>
                     {event.start && (
                       <p className="text-xs text-[var(--text-muted)]">
-                        Doors open {formatDateTime(event.start)}
+                        Starts {formatDateTime(event.start)}
                       </p>
                     )}
                   </div>

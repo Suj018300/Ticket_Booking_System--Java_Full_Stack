@@ -17,6 +17,7 @@ public interface TicketMapper {
   ListTicketResponseDto toListTicketResponseDto(Ticket ticket);
 
   @Mapping(target = "price", source = "ticket.ticketType.price")
+  @Mapping(target = "ticketTypeName", source = "ticket.ticketType.name")
   @Mapping(target = "description", source = "ticket.ticketType.description")
   @Mapping(target = "eventName", source = "ticket.ticketType.event.name")
   @Mapping(target = "eventVenue", source = "ticket.ticketType.event.venue")

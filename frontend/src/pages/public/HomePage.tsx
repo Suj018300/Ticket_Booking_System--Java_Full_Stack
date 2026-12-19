@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Calendar, MapPin, Ticket, ArrowRight, Search } from 'lucide-react'
 import { usePublishedEvents, usePagination } from '@/hooks'
@@ -10,7 +10,7 @@ import {
   Pagination,
 } from '@/components/common'
 import { ROUTES, DEFAULT_PAGE_SIZE } from '@/constants'
-import { formatDateRange } from '@/utils'
+import { formatDateRange, getErrorMessage } from '@/utils'
 
 export default function HomePage() {
   const [search, setSearch] = useState('')
@@ -20,26 +20,43 @@ export default function HomePage() {
   const [venue, setVenue] = useState('')
   const { page, size, goToPage } = usePagination(0, DEFAULT_PAGE_SIZE)
   const navigate = useNavigate()
+  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // Debounce search input
-  let debounceTimer: ReturnType<typeof setTimeout>
+  useEffect(() => () => {
+    if (debounceTimer.current !== null) clearTimeout(debounceTimer.current)
+  }, [])
+
   function handleSearchChange(value: string) {
     setSearch(value)
-    clearTimeout(debounceTimer)
-    debounceTimer = setTimeout(() => {
-      setDebouncedSearch(value)
+    if (debounceTimer.current !== null) clearTimeout(debounceTimer.current)
+    const timer = setTimeout(() => {
+      if (debounceTimer.current !== timer) return
+      debounceTimer.current = null
+      setDebouncedSearch(value.trim())
       goToPage(0)
     }, 350)
+    debounceTimer.current = timer
   }
 
-  const { data, isLoading, isError, refetch } = usePublishedEvents({
+  function submitSearch(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (debounceTimer.current !== null) clearTimeout(debounceTimer.current)
+    debounceTimer.current = null
+    setDebouncedSearch(search.trim())
+    goToPage(0)
+  }
+
+  const dateRangeError =
+    from && to && from > to ? 'The From date must be on or before the To date.' : ''
+
+  const { data, isLoading, isError, error, refetch } = usePublishedEvents({
     q: debouncedSearch || undefined,
     from: from || undefined,
     to: to || undefined,
     venue: venue.trim() || undefined,
     page,
     size,
-  })
+  }, { enabled: !dateRangeError })
   const hasFilters = Boolean(debouncedSearch || from || to || venue.trim())
 
   function handleFilterChange(setFilter: (value: string) => void, value: string) {
@@ -48,6 +65,8 @@ export default function HomePage() {
   }
 
   function clearFilters() {
+    if (debounceTimer.current !== null) clearTimeout(debounceTimer.current)
+    debounceTimer.current = null
     setSearch('')
     setDebouncedSearch('')
     setFrom('')
@@ -82,7 +101,7 @@ export default function HomePage() {
           </p>
 
           {/* Hero Search */}
-          <div className="relative max-w-lg mx-auto">
+          <form onSubmit={submitSearch} className="relative max-w-lg mx-auto flex gap-2">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[var(--text-muted)] pointer-events-none" />
             <input
               type="search"
@@ -96,19 +115,28 @@ export default function HomePage() {
                 focus:outline-none focus:border-[var(--border-focus)]
                 transition-colors duration-150 shadow-lg"
             />
-          </div>
+            <Button type="submit" className="shrink-0">Search</Button>
+          </form>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-lg mx-auto mt-3">
             <label className="flex flex-col gap-1 text-left text-xs text-[var(--text-secondary)]">
               From
               <input
                 type="date"
                 value={from}
-                onChange={(e) => handleFilterChange(setFrom, e.target.value)}
-                className="h-10 rounded-lg px-3 text-sm
+                max={to || undefined}
+                aria-invalid={Boolean(dateRangeError)}
+                aria-describedby={dateRangeError ? 'date-range-error' : undefined}
+                onChange={(e) => {
+                  const value = e.target.value
+                  setFrom(value)
+                  if (value && to && value > to) setTo(value)
+                  goToPage(0)
+                }}
+                className={`h-10 rounded-lg px-3 text-sm
                   bg-[var(--bg-elevated)] text-[var(--text-primary)]
-                  border border-[var(--border)]
+                  border ${dateRangeError ? 'border-red-500' : 'border-[var(--border)]'}
                   focus:outline-none focus:border-[var(--accent)]
-                  [color-scheme:dark]"
+                  [color-scheme:dark]`}
               />
             </label>
             <label className="flex flex-col gap-1 text-left text-xs text-[var(--text-secondary)]">
@@ -117,12 +145,19 @@ export default function HomePage() {
                 type="date"
                 value={to}
                 min={from || undefined}
-                onChange={(e) => handleFilterChange(setTo, e.target.value)}
-                className="h-10 rounded-lg px-3 text-sm
+                aria-invalid={Boolean(dateRangeError)}
+                aria-describedby={dateRangeError ? 'date-range-error' : undefined}
+                onChange={(e) => {
+                  const value = e.target.value
+                  setTo(value)
+                  if (value && from && value < from) setFrom(value)
+                  goToPage(0)
+                }}
+                className={`h-10 rounded-lg px-3 text-sm
                   bg-[var(--bg-elevated)] text-[var(--text-primary)]
-                  border border-[var(--border)]
+                  border ${dateRangeError ? 'border-red-500' : 'border-[var(--border)]'}
                   focus:outline-none focus:border-[var(--accent)]
-                  [color-scheme:dark]"
+                  [color-scheme:dark]`}
               />
             </label>
             <label className="flex flex-col gap-1 text-left text-xs text-[var(--text-secondary)]">
@@ -140,6 +175,11 @@ export default function HomePage() {
               />
             </label>
           </div>
+          {dateRangeError && (
+            <p id="date-range-error" role="alert" className="mt-2 text-sm text-red-500">
+              {dateRangeError}
+            </p>
+          )}
         </div>
       </section>
 
@@ -167,7 +207,9 @@ export default function HomePage() {
       </div>
 
       {/* Event grid */}
-      {isLoading ? (
+      {dateRangeError ? (
+        <p role="alert" className="card p-5 text-sm text-red-500">{dateRangeError}</p>
+      ) : isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {Array.from({ length: 6 }).map((_, i) => (
             <EventCardSkeleton key={i} />
@@ -175,7 +217,7 @@ export default function HomePage() {
         </div>
       ) : isError ? (
         <ErrorMessage
-          message="Failed to load events. Please try again."
+          message={getErrorMessage(error)}
           onRetry={() => refetch()}
         />
       ) : !data || data.content.length === 0 ? (
